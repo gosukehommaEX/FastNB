@@ -22,7 +22,7 @@ Description: Fits negative binomial regression models with a log link and
     inside simulation loops, and a batch routine estimates the rate ratio of
     two groups in many simulated trials at once.
 License: GPL (>= 2)
-URL: https://github.com/gosukehommaEX/FastNB
+URL: https://github.com/gosukehommaEX/FastNB, https://gosukehommaex.github.io/FastNB/
 BugReports: https://github.com/gosukehommaEX/FastNB/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
