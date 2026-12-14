@@ -11,16 +11,16 @@ Authors@R: person(
   )
 Description: Fits negative binomial regression models with a log link and
     the variance mu + mu^2 / theta by maximum likelihood, giving the same
-    estimates and standard errors as glm.nb() in 'MASS' (Venables and
-    Ripley, 2002, ISBN:0-387-95457-0) in a fraction of the time. The
-    regression coefficients and the logarithm of theta are updated jointly
-    by Newton iteration in 'C++' via 'Rcpp', and the sums of the digamma
-    and trigamma functions that the dispersion requires are computed from
-    the frequencies of the counts. Besides a formula interface whose fitted
-    objects work with the methods for generalized linear models, a matrix
-    interface serves repeated fits inside simulation loops, and a batch
-    routine estimates the rate ratio of two groups in many simulated trials
-    at once.
+    estimates and standard errors as glm.nb() in 'MASS' in a fraction of
+    the time. The model and glm.nb() are described by Venables and Ripley
+    (2002, ISBN:0-387-95457-0). The regression coefficients and the
+    logarithm of theta are updated jointly by Newton iteration in 'C++' via
+    'Rcpp', and the sums of the digamma and trigamma functions that the
+    dispersion requires are computed from the frequencies of the counts.
+    Besides a formula interface whose fitted objects work with the methods
+    for generalized linear models, a matrix interface serves repeated fits
+    inside simulation loops, and a batch routine estimates the rate ratio of
+    two groups in many simulated trials at once.
 License: GPL (>= 2)
 URL: https://github.com/gosukehommaEX/FastNB
 BugReports: https://github.com/gosukehommaEX/FastNB/issues

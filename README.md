@@ -1,4 +1,4 @@
-# FastNB
+# FastNB <img src="man/figures/logo.png" align="right" height="139" alt="FastNB hex sticker" />
 
 **Fast Negative Binomial Regression**
 
