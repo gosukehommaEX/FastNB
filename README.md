@@ -18,8 +18,9 @@ objects. This package implements:
 - **A formula interface** whose fitted objects work with `predict()`,
   `residuals()`, `AIC()` and the other methods for generalized linear models.
 - **A matrix interface and a batch routine** for simulation studies, which
-  estimate the rate ratio of two groups in thousands of simulated trials in
-  one call.
+  estimate the rate ratio of two groups, optionally adjusted for covariates
+  such as baseline counts and stratification factors, in thousands of
+  simulated trials in one call.
 
 ## Installation
 
@@ -34,10 +35,11 @@ devtools::install_github("gosukehommaEX/FastNB", build_vignettes = TRUE)
 |---|---|
 | `glmnb_fast()` | Negative binomial regression with the arguments and the fitted object of `MASS::glm.nb()` |
 | `glmnb_fit_fast()` | The same fit from a design matrix, for repeated fits inside simulation loops |
-| `nbcontrast_fast()` | Log rate ratio of two groups, its standard error and the Wald statistic in every row of a matrix of counts |
+| `nbcontrast_fast()` | Log rate ratio of two groups (adjusted for covariates if given), its standard error and the Wald statistic in every row of a matrix of counts |
 
 The fitted objects of `glmnb_fast()` have `print()`, `summary()`, `vcov()`,
-`logLik()` and `confint()` (Wald) methods, and the methods for `"glm"`
+`logLik()`, `confint()` (Wald) and `anova()` (likelihood ratio tests with
+theta re-estimated in every model) methods, and the methods for `"glm"`
 objects apply to them.
 
 ## Examples
@@ -48,6 +50,9 @@ library(FastNB)
 # Formula interface: the same fit as MASS::glm.nb()
 fit <- glmnb_fast(Days ~ Sex / (Age + Eth * Lrn), data = MASS::quine)
 summary(fit)
+
+# Likelihood ratio tests of the terms, theta re-estimated in every model
+anova(glmnb_fast(Days ~ Sex + Age + Eth, data = MASS::quine))
 
 # Many simulated two-group trials at once (one row per trial)
 set.seed(1)
@@ -63,11 +68,23 @@ mean(abs(res$statistic) > qnorm(0.975), na.rm = TRUE)
 ## Validation
 
 The tests compare the estimates with values computed independently in
-Python (scipy) and with `MASS::glm.nb()`. The scripts in
-`inst/validation/` compare the fits with `MASS::glm.nb()` over simulated
-data sets and measure the computing times.
+Python (scipy) and with `MASS::glm.nb()`. The scripts in `inst/reproduce/`
+reproduce published negative binomial analyses (Lawless 1987; Cameron and
+Trivedi 1986; Deb and Trivedi 1997), and those in `inst/validation/`
+compare the fits with `MASS::glm.nb()` over simulated data sets and measure
+the computing times.
 
 ## References
+
+Cameron, A. C. and Trivedi, P. K. (1986). Econometric models based on count
+data: comparisons and applications of some estimators and tests. *Journal
+of Applied Econometrics*, 1, 29-53.
+
+Deb, P. and Trivedi, P. K. (1997). Demand for medical care by the elderly:
+a finite mixture approach. *Journal of Applied Econometrics*, 12, 313-336.
+
+Lawless, J. F. (1987). Negative binomial and mixed Poisson regression.
+*The Canadian Journal of Statistics*, 15, 209-225.
 
 Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with
 S*, 4th edition. Springer, New York. ISBN 0-387-95457-0.

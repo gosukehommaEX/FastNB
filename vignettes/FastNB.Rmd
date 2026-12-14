@@ -65,6 +65,18 @@ exp(confint(fit, "SexM"))
 The argument `theta` holds theta at a given value, and `init.theta` and
 `start` give starting values.
 
+`anova()` gives likelihood ratio tests. For one fit, the terms are added one
+at a time and theta is re-estimated in every model of the sequence (the
+method for `MASS::glm.nb()` holds theta at its final estimate instead); for
+several fits, the nested models are compared as by the method for
+`MASS::glm.nb()`.
+
+```{r}
+fit_main <- glmnb_fast(Days ~ Sex + Age + Eth + Lrn, data = MASS::quine)
+anova(fit_main)
+anova(glmnb_fast(Days ~ Sex + Age, data = MASS::quine), fit_main)
+```
+
 ## Speed
 
 `MASS::glm.nb()` alternates between a complete iteratively reweighted least
@@ -141,3 +153,24 @@ counts show no overdispersion have an estimate of theta that grows without
 bound; as with `MASS::glm.nb()`, the iteration then stops at the iteration
 limit (the column `converged` is `FALSE`) and the estimates are close to
 those of the Poisson model.
+
+Covariates are given as a list. A numeric vector or a factor with one value
+per subject is the same in every trial, such as a stratification factor of
+the design; a matrix like `count` varies between trials, such as a baseline
+count simulated with each trial. The estimate is then the log rate ratio
+adjusted for the covariates:
+
+```{r}
+stratum <- rep(c("low", "high"), 60)
+baseline <- matrix(rnbinom(nsim * 120, size = 0.8, mu = 2), nsim, 120)
+mu_adj <- follow_up * rep(rate * ifelse(stratum == "high", 1.5, 1),
+                          each = nsim) * exp(0.3 * log1p(baseline))
+count_adj <- matrix(rnbinom(nsim * 120, size = 0.8, mu = mu_adj), nsim, 120)
+res_adj <- nbcontrast_fast(count_adj, follow_up, group, control = "control",
+                           covariates = list(stratum = stratum,
+                                             baseline = log1p(baseline)))
+head(res_adj, 3)
+power_adj <- mean(res_adj$statistic < qnorm(0.025), na.rm = TRUE)
+```
+
+The simulated power of the adjusted test is `r round(power_adj, 3)`.

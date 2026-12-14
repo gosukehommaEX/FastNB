@@ -77,6 +77,11 @@ List glmnb_fit_cpp(NumericMatrix X, NumericVector y, NumericVector offset,
 //' @param exposure_matrix Logical; whether \code{exposure} is a matrix.
 //' @param treat Integer vector with 1 for the columns of the treatment group
 //'   and 0 for those of the control group.
+//' @param covar_fixed Numeric matrix with one row per column of
+//'   \code{count} and one column per covariate that is the same in every
+//'   replication (possibly no column).
+//' @param covar_rows List of numeric matrices of the same dimensions as
+//'   \code{count}, one per covariate that varies between replications.
 //' @param theta Fixed value of theta when \code{fix_theta} is \code{TRUE}.
 //' @param fix_theta Logical; hold theta fixed.
 //' @param epsilon Convergence tolerance.
@@ -87,15 +92,31 @@ List glmnb_fit_cpp(NumericMatrix X, NumericVector y, NumericVector offset,
 // [[Rcpp::export]]
 NumericMatrix nbcontrast_cpp(NumericMatrix count, NumericVector exposure,
                              bool exposure_matrix, IntegerVector treat,
+                             NumericMatrix covar_fixed, List covar_rows,
                              double theta, bool fix_theta, double epsilon,
                              int maxit) {
   const std::size_t nsim = count.nrow();
   const std::size_t n = count.ncol();
-  // Design matrix with an intercept and the treatment indicator.
-  std::vector<double> X(2 * n);
+  const std::size_t q_fixed = covar_fixed.ncol();
+  const std::size_t q_rows = covar_rows.size();
+  const std::size_t p = 2 + q_fixed + q_rows;
+  // Design matrix: the intercept, the treatment indicator, the covariates
+  // that are the same in every replication, and the columns of the
+  // covariates that vary between replications (filled in each row).
+  std::vector<double> X(p * n);
   for (std::size_t i = 0; i < n; ++i) {
     X[i] = 1.0;
     X[n + i] = static_cast<double>(treat[i]);
+  }
+  for (std::size_t k = 0; k < q_fixed; ++k) {
+    for (std::size_t i = 0; i < n; ++i) {
+      X[(2 + k) * n + i] = covar_fixed(i, k);
+    }
+  }
+  std::vector<const double*> z_rows(q_rows);
+  for (std::size_t k = 0; k < q_rows; ++k) {
+    NumericMatrix z = covar_rows[k];
+    z_rows[k] = z.begin();
   }
   std::vector<double> y(n), offset(n), w(n, 1.0);
   fastnb::ResponseSummary rs;
@@ -117,6 +138,12 @@ NumericMatrix nbcontrast_cpp(NumericMatrix count, NumericVector exposure,
       events[treat[i]] += y[i];
       time[treat[i]] += e;
     }
+    for (std::size_t k = 0; k < q_rows; ++k) {
+      double* col = X.data() + (2 + q_fixed + k) * n;
+      for (std::size_t i = 0; i < n; ++i) {
+        col[i] = z_rows[k][r + nsim * i];
+      }
+    }
     if (!(events[0] > 0.0) || !(events[1] > 0.0)) {
       // The maximum likelihood estimate of a rate is zero.
       for (int k = 0; k < 7; ++k) {
@@ -126,20 +153,22 @@ NumericMatrix nbcontrast_cpp(NumericMatrix count, NumericVector exposure,
       out(r, 8) = 5.0;
       continue;
     }
-    // Poisson estimates of the two rates as starting values.
+    // Without covariates, the Poisson estimates of the two rates are the
+    // starting values; with covariates, fit_nb() finds its own.
     double start[2];
     start[0] = std::log(events[0] / time[0]);
     start[1] = std::log(events[1] / time[1]) - start[0];
     fastnb::summarize_response(y.data(), w.data(), n, 0, rs);
-    fastnb::fit_nb(X.data(), n, 2, y.data(), offset.data(), w.data(), rs,
-                   start, fix_theta ? theta : 0.0, fix_theta, ctl, fit);
+    fastnb::fit_nb(X.data(), n, p, y.data(), offset.data(), w.data(), rs,
+                   p == 2 ? start : nullptr, fix_theta ? theta : 0.0,
+                   fix_theta, ctl, fit);
     if (fit.status == 2 || fit.status == 4) {
       for (int k = 0; k < 7; ++k) {
         out(r, k) = NA_REAL;
       }
     } else {
       out(r, 0) = fit.beta[1];
-      out(r, 1) = std::sqrt(fit.cov[3]);
+      out(r, 1) = std::sqrt(fit.cov[p + 1]);
       out(r, 2) = fit.beta[1] / out(r, 1);
       out(r, 3) = fit.theta;
       out(r, 4) = fit.se_theta;

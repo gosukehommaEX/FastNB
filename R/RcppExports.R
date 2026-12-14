@@ -38,6 +38,11 @@ glmnb_fit_cpp <- function(X, y, offset, weights, start, theta, fix_theta, epsilo
 #' @param exposure_matrix Logical; whether \code{exposure} is a matrix.
 #' @param treat Integer vector with 1 for the columns of the treatment group
 #'   and 0 for those of the control group.
+#' @param covar_fixed Numeric matrix with one row per column of
+#'   \code{count} and one column per covariate that is the same in every
+#'   replication (possibly no column).
+#' @param covar_rows List of numeric matrices of the same dimensions as
+#'   \code{count}, one per covariate that varies between replications.
 #' @param theta Fixed value of theta when \code{fix_theta} is \code{TRUE}.
 #' @param fix_theta Logical; hold theta fixed.
 #' @param epsilon Convergence tolerance.
@@ -45,7 +50,7 @@ glmnb_fit_cpp <- function(X, y, offset, weights, start, theta, fix_theta, epsilo
 #' @return A numeric matrix with one row per replication.
 #' @keywords internal
 #' @noRd
-nbcontrast_cpp <- function(count, exposure, exposure_matrix, treat, theta, fix_theta, epsilon, maxit) {
-    .Call(`_FastNB_nbcontrast_cpp`, count, exposure, exposure_matrix, treat, theta, fix_theta, epsilon, maxit)
+nbcontrast_cpp <- function(count, exposure, exposure_matrix, treat, covar_fixed, covar_rows, theta, fix_theta, epsilon, maxit) {
+    .Call(`_FastNB_nbcontrast_cpp`, count, exposure, exposure_matrix, treat, covar_fixed, covar_rows, theta, fix_theta, epsilon, maxit)
 }
 

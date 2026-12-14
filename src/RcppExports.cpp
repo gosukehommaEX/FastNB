@@ -31,8 +31,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // nbcontrast_cpp
-NumericMatrix nbcontrast_cpp(NumericMatrix count, NumericVector exposure, bool exposure_matrix, IntegerVector treat, double theta, bool fix_theta, double epsilon, int maxit);
-RcppExport SEXP _FastNB_nbcontrast_cpp(SEXP countSEXP, SEXP exposureSEXP, SEXP exposure_matrixSEXP, SEXP treatSEXP, SEXP thetaSEXP, SEXP fix_thetaSEXP, SEXP epsilonSEXP, SEXP maxitSEXP) {
+NumericMatrix nbcontrast_cpp(NumericMatrix count, NumericVector exposure, bool exposure_matrix, IntegerVector treat, NumericMatrix covar_fixed, List covar_rows, double theta, bool fix_theta, double epsilon, int maxit);
+RcppExport SEXP _FastNB_nbcontrast_cpp(SEXP countSEXP, SEXP exposureSEXP, SEXP exposure_matrixSEXP, SEXP treatSEXP, SEXP covar_fixedSEXP, SEXP covar_rowsSEXP, SEXP thetaSEXP, SEXP fix_thetaSEXP, SEXP epsilonSEXP, SEXP maxitSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -40,18 +40,20 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type exposure(exposureSEXP);
     Rcpp::traits::input_parameter< bool >::type exposure_matrix(exposure_matrixSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type treat(treatSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type covar_fixed(covar_fixedSEXP);
+    Rcpp::traits::input_parameter< List >::type covar_rows(covar_rowsSEXP);
     Rcpp::traits::input_parameter< double >::type theta(thetaSEXP);
     Rcpp::traits::input_parameter< bool >::type fix_theta(fix_thetaSEXP);
     Rcpp::traits::input_parameter< double >::type epsilon(epsilonSEXP);
     Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
-    rcpp_result_gen = Rcpp::wrap(nbcontrast_cpp(count, exposure, exposure_matrix, treat, theta, fix_theta, epsilon, maxit));
+    rcpp_result_gen = Rcpp::wrap(nbcontrast_cpp(count, exposure, exposure_matrix, treat, covar_fixed, covar_rows, theta, fix_theta, epsilon, maxit));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
     {"_FastNB_glmnb_fit_cpp", (DL_FUNC) &_FastNB_glmnb_fit_cpp, 10},
-    {"_FastNB_nbcontrast_cpp", (DL_FUNC) &_FastNB_nbcontrast_cpp, 8},
+    {"_FastNB_nbcontrast_cpp", (DL_FUNC) &_FastNB_nbcontrast_cpp, 10},
     {NULL, NULL, 0}
 };
 

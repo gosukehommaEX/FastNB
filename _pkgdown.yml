@@ -15,6 +15,7 @@ reference:
       - vcov.glmnb_fast
       - logLik.glmnb_fast
       - confint.glmnb_fast
+      - anova.glmnb_fast
   - title: Package
     contents:
       - FastNB-package
