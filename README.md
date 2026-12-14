@@ -1,5 +1,10 @@
 # FastNB <img src="man/figures/logo.png" align="right" height="139" alt="FastNB hex sticker" />
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/gosukehommaEX/FastNB/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/gosukehommaEX/FastNB/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/gosukehommaEX/FastNB/graph/badge.svg)](https://app.codecov.io/gh/gosukehommaEX/FastNB)
+<!-- badges: end -->
+
 **Fast Negative Binomial Regression**
 
 ## Overview

@@ -1,8 +1,10 @@
 ORCID
 Rcpp
+Springer
 Trivedi
 Venables
 analysed
+collinear
 digamma
 frac
 ge
@@ -13,4 +15,5 @@ lgamma
 nb
 qquad
 scipy
+th
 trigamma
