@@ -1,0 +1,20 @@
+url: https://gosukehommaEX.github.io/FastNB/
+template:
+  bootstrap: 5
+reference:
+  - title: Model fitting
+    contents:
+      - glmnb_fast
+      - glmnb_fit_fast
+      - nbcontrast_fast
+  - title: Methods
+    contents:
+      - print.glmnb_fast
+      - summary.glmnb_fast
+      - print.summary.glmnb_fast
+      - vcov.glmnb_fast
+      - logLik.glmnb_fast
+      - confint.glmnb_fast
+  - title: Package
+    contents:
+      - FastNB-package

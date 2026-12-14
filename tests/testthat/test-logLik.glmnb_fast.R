@@ -1,0 +1,11 @@
+test_that("logLik matches MASS::glm.nb", {
+  fit <- glmnb_fast(Days ~ Sex + Age, data = MASS::quine)
+  ref <- MASS::glm.nb(Days ~ Sex + Age, data = MASS::quine)
+  ll <- logLik(fit)
+  expect_s3_class(ll, "logLik")
+  expect_equal(as.numeric(ll), as.numeric(logLik(ref)), tolerance = 1e-10)
+  expect_identical(attr(ll, "df"), attr(logLik(ref), "df"))
+  expect_identical(attr(ll, "nobs"), attr(logLik(ref), "nobs"))
+  fixed <- glmnb_fast(Days ~ Sex + Age, data = MASS::quine, theta = 1)
+  expect_identical(attr(logLik(fixed), "df"), fixed$rank)
+})

@@ -1,0 +1,77 @@
+# FastNB
+
+**Fast Negative Binomial Regression**
+
+## Overview
+
+`FastNB` is an R package for fitting negative binomial regression models
+(log link, variance `mu + mu^2 / theta`) by maximum likelihood much faster
+than `MASS::glm.nb()`, with the same estimates, standard errors and fitted
+objects. This package implements:
+
+- **A joint Newton iteration in C++** for the regression coefficients and the
+  logarithm of theta, in place of the alternation between `glm.fit()` and
+  `theta.ml()` written in R.
+- **Dispersion sums from the frequencies of the counts**: the sums of the
+  digamma and trigamma functions needed for theta are computed without
+  special functions for integer counts.
+- **A formula interface** whose fitted objects work with `predict()`,
+  `residuals()`, `AIC()` and the other methods for generalized linear models.
+- **A matrix interface and a batch routine** for simulation studies, which
+  estimate the rate ratio of two groups in thousands of simulated trials in
+  one call.
+
+## Installation
+
+```r
+# install.packages("devtools")
+devtools::install_github("gosukehommaEX/FastNB", build_vignettes = TRUE)
+```
+
+## Main Functions
+
+| Function | Description |
+|---|---|
+| `glmnb_fast()` | Negative binomial regression with the arguments and the fitted object of `MASS::glm.nb()` |
+| `glmnb_fit_fast()` | The same fit from a design matrix, for repeated fits inside simulation loops |
+| `nbcontrast_fast()` | Log rate ratio of two groups, its standard error and the Wald statistic in every row of a matrix of counts |
+
+The fitted objects of `glmnb_fast()` have `print()`, `summary()`, `vcov()`,
+`logLik()` and `confint()` (Wald) methods, and the methods for `"glm"`
+objects apply to them.
+
+## Examples
+
+```r
+library(FastNB)
+
+# Formula interface: the same fit as MASS::glm.nb()
+fit <- glmnb_fast(Days ~ Sex / (Age + Eth * Lrn), data = MASS::quine)
+summary(fit)
+
+# Many simulated two-group trials at once (one row per trial)
+set.seed(1)
+nsim <- 1000
+group <- rep(c("C", "T"), each = 50)
+count <- matrix(rnbinom(nsim * 100, size = 0.8,
+                        mu = rep(ifelse(group == "C", 1.2, 0.8), each = nsim)),
+                nsim, 100)
+res <- nbcontrast_fast(count, exposure = 1, group = group, control = "C")
+mean(abs(res$statistic) > qnorm(0.975), na.rm = TRUE)
+```
+
+## Validation
+
+The tests compare the estimates with values computed independently in
+Python (scipy) and with `MASS::glm.nb()`. The scripts in
+`inst/validation/` compare the fits with `MASS::glm.nb()` over simulated
+data sets and measure the computing times.
+
+## References
+
+Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with
+S*, 4th edition. Springer, New York. ISBN 0-387-95457-0.
+
+## License
+
+GPL (>= 2)

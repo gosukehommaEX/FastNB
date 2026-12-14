@@ -1,0 +1,143 @@
+---
+title: "Introduction to FastNB"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to FastNB}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup}
+library(FastNB)
+```
+
+## The model
+
+FastNB fits the negative binomial regression model in which the count
+$y_i$ has mean $\mu_i$ and variance $\mu_i + \mu_i^2 / \theta$, with
+$\log \mu_i = x_i^\top \beta + o_i$ for an offset $o_i$. This is the model
+of `MASS::glm.nb()` with its default log link. The package gives the same
+estimates, standard errors and fitted objects as `MASS::glm.nb()`, and
+computes them much faster. It has three functions:
+
+* `glmnb_fast()`: the formula interface, with the arguments of
+  `MASS::glm.nb()`;
+* `glmnb_fit_fast()`: the same fit from a design matrix, for repeated fits
+  inside simulation loops;
+* `nbcontrast_fast()`: the rate ratio of two groups estimated in every row
+  of a matrix of counts, that is, in every trial of a simulation study.
+
+## The formula interface
+
+The example of `MASS::glm.nb()` on the `quine` data:
+
+```{r}
+fit <- glmnb_fast(Days ~ Sex / (Age + Eth * Lrn), data = MASS::quine)
+summary(fit)
+```
+
+The same model fitted by `MASS::glm.nb()` gives the same estimates:
+
+```{r}
+ref <- MASS::glm.nb(Days ~ Sex / (Age + Eth * Lrn), data = MASS::quine)
+agree <- c(
+  coefficients = max(abs(coef(fit) - coef(ref))),
+  standard_errors = max(abs(sqrt(diag(vcov(fit))) - sqrt(diag(vcov(ref))))),
+  theta = abs(fit$theta - ref$theta),
+  twice_loglik = abs(fit$twologlik - ref$twologlik)
+)
+signif(agree, 2)
+```
+
+The fitted object has the components of a fit of `MASS::glm.nb()`, so that
+`predict()`, `residuals()`, `fitted()`, `deviance()`, `AIC()` and `BIC()`
+work as usual. `confint()` gives Wald intervals.
+
+```{r}
+predict(fit, newdata = MASS::quine[1:3, ], type = "response")
+exp(confint(fit, "SexM"))
+```
+
+The argument `theta` holds theta at a given value, and `init.theta` and
+`start` give starting values.
+
+## Speed
+
+`MASS::glm.nb()` alternates between a complete iteratively reweighted least
+squares fit of the coefficients for a fixed theta and a Newton iteration for
+theta for fixed coefficients, all written in R. FastNB updates the
+coefficients and the logarithm of theta together by Newton steps in C++,
+and computes the sums of the digamma and trigamma functions that the
+estimation of theta needs from the frequencies of the counts: for integer
+counts,
+
+$$\sum_i \{\psi(y_i + \theta) - \psi(\theta)\} = \sum_{j \ge 0}
+\frac{W_j}{\theta + j}, \qquad W_j = \#\{i : y_i > j\},$$
+
+so that no special function is evaluated in the iteration.
+
+A small comparison on simulated data with 500 observations and five
+coefficients (the times depend on the computer):
+
+```{r}
+set.seed(1)
+n <- 500
+d <- data.frame(x = rnorm(n), g = factor(sample(letters[1:4], n, TRUE)),
+                e = runif(n, 0.5, 2))
+d$y <- rnbinom(n, size = 1, mu = d$e * exp(0.5 + 0.3 * d$x))
+X <- model.matrix(~ x + g, d)
+reps <- 20
+time_per_fit <- function(expr) {
+  expr <- substitute(expr)
+  t0 <- proc.time()[["elapsed"]]
+  for (i in seq_len(reps)) eval(expr)
+  (proc.time()[["elapsed"]] - t0) / reps * 1000
+}
+times <- c(
+  glm.nb = time_per_fit(MASS::glm.nb(y ~ x + g + offset(log(e)), data = d)),
+  glmnb_fast = time_per_fit(glmnb_fast(y ~ x + g + offset(log(e)),
+                                       data = d)),
+  glmnb_fit_fast = time_per_fit(glmnb_fit_fast(X, d$y, offset = log(d$e)))
+)
+round(times, 2)
+```
+
+Here a fit of `MASS::glm.nb()` took `r round(times[["glm.nb"]], 1)`
+milliseconds, `glmnb_fast()` took `r round(times[["glmnb_fast"]], 1)`
+milliseconds and `glmnb_fit_fast()` took
+`r round(times[["glmnb_fit_fast"]], 2)` milliseconds. Most of the time of
+`glmnb_fast()` is spent building the model frame and the fitted object, so
+`glmnb_fit_fast()` is the function to use inside a simulation loop.
+
+## Many trials at once
+
+In a simulation study of a two-group trial with a count endpoint, every
+simulated trial is analysed by the negative binomial model with the
+treatment group as the covariate and the logarithm of the follow-up time as
+the offset. `nbcontrast_fast()` takes the counts of all trials as a matrix
+with one row per trial:
+
+```{r}
+set.seed(2)
+nsim <- 2000
+group <- rep(c("control", "treatment"), each = 60)
+follow_up <- matrix(runif(nsim * 120, 0.5, 1), nsim, 120)
+rate <- ifelse(group == "control", 1.5, 1.0)
+count <- matrix(rnbinom(nsim * 120, size = 0.8,
+                        mu = follow_up * rep(rate, each = nsim)),
+                nsim, 120)
+res <- nbcontrast_fast(count, follow_up, group, control = "control")
+head(res, 3)
+power <- mean(res$statistic < qnorm(0.025), na.rm = TRUE)
+```
+
+The simulated power of the one-sided test at the 2.5% level is
+`r round(power, 3)` from `r sum(!is.na(res$statistic))` trials. Rows whose
+counts show no overdispersion have an estimate of theta that grows without
+bound; as with `MASS::glm.nb()`, the iteration then stops at the iteration
+limit (the column `converged` is `FALSE`) and the estimates are close to
+those of the Poisson model.

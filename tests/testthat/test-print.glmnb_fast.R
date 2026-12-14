@@ -1,0 +1,10 @@
+test_that("print shows the call, the coefficients and theta", {
+  fit <- glmnb_fast(Days ~ Sex + Age, data = MASS::quine)
+  out <- capture.output(res <- print(fit))
+  expect_identical(res, fit)
+  expect_true(any(grepl("glmnb_fast", out)))
+  expect_true(any(grepl("SexM", out)))
+  expect_true(any(grepl("^Theta:", out)))
+  fixed <- glmnb_fast(Days ~ Sex + Age, data = MASS::quine, theta = 1)
+  expect_output(print(fixed), "(fixed)", fixed = TRUE)
+})
