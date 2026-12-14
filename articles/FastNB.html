@@ -235,11 +235,11 @@ coefficients (the times depend on the computer):</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">times</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         glm.nb     glmnb_fast glmnb_fit_fast </span></span>
-<span><span class="co">#&gt;           9.75           1.10           0.20</span></span></code></pre></div>
-<p>Here a fit of <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> took 9.8 milliseconds,
-<code><a href="../reference/glmnb_fast.html">glmnb_fast()</a></code> took 1.1 milliseconds and
-<code><a href="../reference/glmnb_fit_fast.html">glmnb_fit_fast()</a></code> took 0.2 milliseconds. Most of the time of
-<code><a href="../reference/glmnb_fast.html">glmnb_fast()</a></code> is spent building the model frame and the
+<span><span class="co">#&gt;           7.95           1.05           0.15</span></span></code></pre></div>
+<p>Here a fit of <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> took 8 milliseconds,
+<code><a href="../reference/glmnb_fast.html">glmnb_fast()</a></code> took 1 milliseconds and
+<code><a href="../reference/glmnb_fit_fast.html">glmnb_fit_fast()</a></code> took 0.15 milliseconds. Most of the time
+of <code><a href="../reference/glmnb_fast.html">glmnb_fast()</a></code> is spent building the model frame and the
 fitted object, so <code><a href="../reference/glmnb_fit_fast.html">glmnb_fit_fast()</a></code> is the function to use
 inside a simulation loop.</p>
 </div>
