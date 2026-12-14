@@ -3,7 +3,7 @@
 * local: Windows 11 x64, R 4.6.1
 * GitHub Actions: ubuntu-latest (R release and R devel), windows-latest
   (R release), macos-latest (R release)
-* win-builder: R devel and R release
+* win-builder: R-devel (2026-12-12 r91071) and R-release (4.6.2)
 
 ## R CMD check results
 
