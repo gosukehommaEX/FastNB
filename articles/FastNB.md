@@ -197,16 +197,16 @@ times <- c(
 )
 round(times, 2)
 #>         glm.nb     glmnb_fast glmnb_fit_fast 
-#>           8.35           1.10           0.10
+#>           9.75           1.10           0.20
 ```
 
 Here a fit of
-[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) took 8.4
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) took 9.8
 milliseconds,
 [`glmnb_fast()`](https://gosukehommaex.github.io/FastNB/reference/glmnb_fast.md)
 took 1.1 milliseconds and
 [`glmnb_fit_fast()`](https://gosukehommaex.github.io/FastNB/reference/glmnb_fit_fast.md)
-took 0.1 milliseconds. Most of the time of
+took 0.2 milliseconds. Most of the time of
 [`glmnb_fast()`](https://gosukehommaex.github.io/FastNB/reference/glmnb_fast.md)
 is spent building the model frame and the fitted object, so
 [`glmnb_fit_fast()`](https://gosukehommaex.github.io/FastNB/reference/glmnb_fit_fast.md)
